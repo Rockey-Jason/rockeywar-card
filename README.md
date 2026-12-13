@@ -36,3 +36,20 @@
 - 캐릭터 구매 카드는 예비 카드로 들어가 다음 구성에서 사용
 - 지도자 구매 카드는 다음 구성에서 교체 가능
 - 쿨타임은 라운드 종료마다 감소
+
+## QA 및 배포
+
+GitHub Actions의 `.github/workflows/deploy.yml`는 `main` 브랜치 변경 시 **테스트가 성공한 경우에만** GitHub Pages 배포 작업을 진행한다.
+
+현재 자동 브라우저 검사는 Chromium과 Playwright로 로컬 페이지를 실행해 다음 항목을 확인한다.
+
+- JavaScript 구문 검사 및 게임 시작/설정 화면 진입
+- 2인·3인·4인 PvP 구성 및 전투 화면 진입
+- 2인·3인·4인 PvE 구성과 AI 플레이어 초기 상태
+- 구성 카드 수와 전장 초기 상태, 지도자 지급 및 승패 종료 화면
+- 캐릭터·지도자·아이템 동작 진입점 전체 smoke test
+- 전장 스킬 쿨타임 UI 및 브라우저 JavaScript 오류
+
+**검증 범위:** 이 자동 검사는 테스트 브라우저에서의 게임 흐름을 확인한다. 실제 사용자 간 네트워크 대전, 계정 간 데이터 저장, 실제 모바일 기기의 성능과 사용성을 증명하지는 않는다.
+
+배포 기록은 [DORI WAR CARD GitHub Actions](https://github.com/Rockey-Jason/rockeywar-card/actions)에서 확인한다.
