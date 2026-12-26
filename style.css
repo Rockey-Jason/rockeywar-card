@@ -89,6 +89,10 @@ body.phaseTransition::after{content:"";position:fixed;inset:0;z-index:9997;backg
   pointer-events:none;
 }
 .card.leader .head{padding-right:48px}
+.dori3d-card-preview{height:82px;display:grid;place-items:center;margin:-3px 0 4px;pointer-events:none;position:relative;z-index:1}
+.dori3d-card-model{display:block;width:78px;height:78px;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(0,0,0,.38))}
+.card.leader:has(.dori3d-card-model){background:radial-gradient(circle at 50% 15%,rgba(68,139,177,.22),transparent 54%),linear-gradient(155deg,#332916,#171728)}
+@media(max-width:500px){.dori3d-card-preview{height:68px}.dori3d-card-model{width:64px;height:64px}}
 .card.leader .attr{color:#ffe18a;font-weight:800}
 .card.leader .stars{color:#fff0a8}
 .card.leader .bar i{background:linear-gradient(90deg,#c9871d,#fff0a8,#d99a27)}
