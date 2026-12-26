@@ -8,7 +8,6 @@
 <section id="end" class="screen"><div class="hero"><div class="heroBox"><span class="pill">GAME OVER</span><div class="winner" id="winner"></div><p class="heroSub">승점 5점에 먼저 도달한 플레이어가 돌이전쟁의 승자입니다.</p><div class="buttons"><button class="btn primary" id="again">다시 플레이</button><button class="btn" id="homeBtn">메인으로</button></div></div></div></section>
 </div><div id="modal" class="modal"><div class="modalBox"><div class="sectionTitle"><h2 id="modalTitle"></h2><button class="btn" id="modalClose">닫기</button></div><div id="modalBody"></div></div></div><div id="fxLayer" class="fxLayer" aria-hidden="true"></div><div id="toast" class="toast"></div><script src="game.js"></script><script type="module" src="daily-mission.js?v=20261008-3"></script><script type="module">
 import("https://rockey-jason.github.io/doldol-site/assets/js/dori-3d-sprite-renderer.js?v=2")
-  .then(()=>window.addEventListener("dori-3d-ready",()=>scheduleDori3DCardPreviews()))
   .catch(error=>console.warn("[ROCKEY WAR CARD] 3D Dori preview unavailable; card rules and text layout remain active.",error));
 </script>
 <script src="js/dori-sound.js?v=20261009-5"></script>
