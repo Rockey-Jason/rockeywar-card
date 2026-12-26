@@ -1,0 +1,25 @@
+name: Rockey War Card Visual Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse the card rules and visual contract
+        run: |
+          node --check game.js
+          node --check scripts/validate-3d-visuals.mjs
+      - name: Verify card rules and Dori 3D preview
+        run: node scripts/validate-3d-visuals.mjs

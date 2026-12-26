@@ -241,7 +241,31 @@ function skillCooldownHTML(c){
   }
   return '<div class="skillCds"><div class="skillCd"><span>⚔ 스킬</span><b>'+(c.cd>0?c.cd+"턴":c.cdMax===0?"즉시":"사용 가능")+"</b></div></div>";
 }
-function cardHTML(c,click=false){let tags=[];if(c.status.stunned)tags.push("기절");if(c.status.burn)tags.push("화상");if(c.status.bleed)tags.push("출혈");if(c.status.poisoned)tags.push("독");if(c.status.radiation)tags.push("피폭");if(c.status.invuln)tags.push("🛡 무적");if(c.status.shield||c.status.snowShield)tags.push("🔰 보호막");if(c.status.guard)tags.push("🧱 피해감소");if(c.status.reflectOnce||c.status.reflect3)tags.push("↩ 반사");if(c.status.pierce)tags.push("⚡ 관통");if(c.status.nullifyNext)tags.push("❄ 다음 피해 무효");return '<div class="card '+(c.type==="leader"?"leader ":"")+(c.alive?"":"dead")+(click?" clickable":"")+'" data-card="'+c.id+'"><div class="head"><span>'+c.name+'</span><span class="stars">'+stars(c.star)+'</span></div><div class="attr">'+c.attr+(c.type==="leader"?" · LEADER":"")+'</div><div class="bar"><i style="width:'+clamp(c.hp/c.baseHp*100,0,100)+'%"></i></div><div class="hp">HP '+Math.max(0,c.hp)+' / '+c.baseHp+(c.cd>0?" · CD "+c.cd:"")+'</div><div class="desc">'+(c.type==="leader"?c.passive:c.desc)+'</div>'+skillCooldownHTML(c)+'<div class="tags">'+tags.map(x=>'<span class="tag bad">'+x+"</span>").join("")+'</div></div>'}
+function cardHTML(c,click=false){
+  let tags=[];
+  if(c.status.stunned)tags.push("기절");
+  if(c.status.burn)tags.push("화상");
+  if(c.status.bleed)tags.push("출혈");
+  if(c.status.poisoned)tags.push("독");
+  if(c.status.radiation)tags.push("피폭");
+  if(c.status.invuln)tags.push("🛡 무적");
+  if(c.status.shield||c.status.snowShield)tags.push("🔰 보호막");
+  if(c.status.guard)tags.push("🧱 피해감소");
+  if(c.status.reflectOnce||c.status.reflect3)tags.push("↩ 반사");
+  if(c.status.pierce)tags.push("⚡ 관통");
+  if(c.status.nullifyNext)tags.push("❄ 다음 피해 무효");
+  const dori3dPreview=c.type==="leader"&&c.name==="돌이"
+    ?'<div class="dori3d-card-preview"><canvas class="dori3d-card-model" width="96" height="96" aria-hidden="true"></canvas></div>'
+    :"";
+  return '<div class="card '+(c.type==="leader"?"leader ":"")+(c.alive?"":"dead")+(click?" clickable":"")+'" data-card="'+c.id+'">'+dori3dPreview+
+    '<div class="head"><span>'+c.name+'</span><span class="stars">'+stars(c.star)+'</span></div>'+
+    '<div class="attr">'+c.attr+(c.type==="leader"?" · LEADER":"")+'</div>'+
+    '<div class="bar"><i style="width:'+clamp(c.hp/c.baseHp*100,0,100)+'%"></i></div>'+
+    '<div class="hp">HP '+Math.max(0,c.hp)+' / '+c.baseHp+(c.cd>0?" · CD "+c.cd:"")+'</div>'+
+    '<div class="desc">'+(c.type==="leader"?c.passive:c.desc)+'</div>'+
+    skillCooldownHTML(c)+
+    '<div class="tags">'+tags.map(x=>'<span class="tag bad">'+x+"</span>").join("")+'</div></div>';
+}
 function isAI(pi){return S.mode==="pve"&&pi>0}
 function aiTargetScore(x){
   const c=x.c||x;
@@ -321,7 +345,25 @@ function aiChooseLeader(p){
   })[0]||null;
 }
 function aiFinishComposition(pi){const p=S.players[pi],chosen=aiChooseField(p),set=new Set(chosen);const rest=p.hand.filter(c=>!set.has(c));p.field=chosen;p.deck=rest.slice(0,20);p.reserve=rest.slice(20,21);p.hand=[];const candidates=[p.leader,...(p.leaderStock||[])].filter(Boolean);if(candidates.length){const best=candidates.slice().sort((a,b)=>(b.baseHp*.35+b.star*12)-(a.baseHp*.35+a.star*12))[0];const useLeader=best&&(best.baseHp>=45||p.field.filter(c=>c.attr===best.attr).length>=2);if(useLeader){if(best!==p.leader&&p.leader){p.leaderStock=p.leaderStock.filter(x=>x!==best);p.leaderStock.push(p.leader)}else p.leaderStock=p.leaderStock.filter(x=>x!==best);p.leader=best}else if(p.leader){p.leaderStock.push(p.leader);p.leader=null}}S.selected=[];S.compositionIndex++;if(S.compositionIndex<S.players.length)renderComposition();else beginBattle()}
-function render(){if(S.phase==="composition")renderComposition();else if(S.phase==="battle")renderBattle();else if(S.phase==="shop")renderShop()}
+let dori3dRefreshQueued=false;
+function scheduleDori3DCardPreviews(){
+  if(dori3dRefreshQueued)return;
+  dori3dRefreshQueued=true;
+  requestAnimationFrame(()=>{
+    dori3dRefreshQueued=false;
+    const renderer=window.Dori3D;
+    if(!renderer?.drawTo2D)return;
+    document.querySelectorAll(".dori3d-card-model").forEach(canvas=>{
+      const ctx=canvas.getContext("2d");
+      if(!ctx)return;
+      const ok=renderer.drawTo2D(ctx,"dori",0,0,canvas.width,canvas.height,{time:performance.now()/1000,lowQuality:true})===true;
+      canvas.dataset.dori3dReady=ok?"true":"false";
+    });
+  });
+}
+window.addEventListener("dori-3d-ready",scheduleDori3DCardPreviews);
+function render(){if(S.phase==="composition")renderComposition();else if(S.phase==="battle")renderBattle();else if(S.phase==="shop")renderShop();scheduleDori3DCardPreviews()}
+
 function cardPreviewHTML(c){
   if(!c)return '<div class="fieldPreviewCard"><span class="previewName">빈 슬롯</span></div>';
   const leader=c.type==="leader";
