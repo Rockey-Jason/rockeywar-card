@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const game=readFileSync(new URL("../game.js",import.meta.url),"utf8");
+const css=readFileSync(new URL("../style.css",import.meta.url),"utf8");
+assert.ok(game.includes('c.type==="leader"&&c.name==="돌이"'),"The Dori leader card must be identified by its stable character identity");
+assert.ok(game.includes('drawTo2D(ctx,"dori"'),"The Dori leader card must use the shared 3D model");
+assert.ok(game.includes("dori3d-card-model"),"The renderer must draw to a dedicated canvas");
+assert.ok(html.includes("dori-3d-sprite-renderer.js?v=2"),"The shared model module must be loaded");
+assert.ok(css.includes(".dori3d-card-preview"),"The Dori 3D card preview must be styled");
+assert.ok(game.includes("function useLeader")&&game.includes("function useCharacter"),"The existing card actions must remain");
+assert.ok(game.includes("function cardHTML(c,click=false)"),"The original card-rendering entry point must remain");
+console.log("ROCKEY WAR CARD 3D VISUAL CONTRACT PASSED");
