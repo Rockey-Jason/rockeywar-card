@@ -7,6 +7,8 @@ assert.ok(game.includes('c.type==="leader"&&c.name==="돌이"'),"The Dori leader
 assert.ok(game.includes('drawTo2D(ctx,"dori"'),"The Dori leader card must use the shared 3D model");
 assert.ok(game.includes("dori3d-card-model"),"The renderer must draw to a dedicated canvas");
 assert.ok(html.includes("dori-3d-sprite-renderer.js?v=2"),"The shared model module must be loaded");
+assert.ok(game.includes('window.addEventListener("dori-3d-ready",scheduleDori3DCardPreviews)'),"The renderer readiness event must be handled within the game IIFE");
+assert.ok(!html.includes("scheduleDori3DCardPreviews()"),"The ES module must not call an IIFE-scoped helper directly");
 assert.ok(css.includes(".dori3d-card-preview"),"The Dori 3D card preview must be styled");
 assert.ok(game.includes("function useLeader")&&game.includes("function useCharacter"),"The existing card actions must remain");
 assert.ok(game.includes("function cardHTML(c,click=false)"),"The original card-rendering entry point must remain");
